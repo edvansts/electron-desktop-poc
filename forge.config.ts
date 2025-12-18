@@ -12,7 +12,7 @@ const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
     icon: "src/assets/app-icon",
-    name: "Electron Desktop POC",
+    name: "Electron Desktop App",
   },
   makers: [
     new MakerSquirrel({}),

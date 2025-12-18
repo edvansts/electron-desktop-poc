@@ -7,7 +7,7 @@ if (started) {
   app.quit();
 }
 
-const URI_PARTNERS = "https://www.electronjs.org/";
+const PANEL_URI = "https://www.electronjs.org";
 
 const createWindow = () => {
   // Create the browser window.
@@ -25,13 +25,13 @@ const createWindow = () => {
     ...(process.platform !== "darwin" ? { titleBarOverlay: true } : {}),
   });
 
-  win.loadURL(URI_PARTNERS, {
-    userAgent: `QDPartnersDesktop/1.0.0 ${win.webContents.getUserAgent()}`,
+  win.loadURL(PANEL_URI, {
+    userAgent: `ElectronDesktopApp/1.0.0 ${win.webContents.getUserAgent()}`,
   });
 
-  win.webContents.executeJavaScript(``);
-
-  win.webContents.openDevTools();
+  if (process.env.NODE_ENV === "development") {
+    win.webContents.openDevTools();
+  }
 };
 
 // This method will be called when Electron has finished
@@ -39,7 +39,7 @@ const createWindow = () => {
 // Some APIs can only be used after this event occurs.
 app.on("ready", () => {
   ipcMain.on("from-renderer", (event, ...data) => {
-    console.log("Received data from renderer:", ...data);
+    // console.log("Received data from renderer:", ...data);
   });
 
   createWindow();
@@ -61,6 +61,3 @@ app.on("activate", () => {
     createWindow();
   }
 });
-
-// In this file you can include the rest of your app's specific main process
-// code. You can also put them in separate files and import them here.
