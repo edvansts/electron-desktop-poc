@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, Menu } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
 
@@ -6,6 +6,38 @@ import started from "electron-squirrel-startup";
 if (started) {
   app.quit();
 }
+
+const menu = Menu.buildFromTemplate([
+  {
+    label: app.name,
+    submenu: [
+      { role: "about" },
+      {
+        role: "toggleDevTools",
+        enabled: true,
+      },
+      { role: "quit" },
+    ],
+  },
+  {
+    label: "Som",
+    submenu: [
+      {
+        label: "Ativar Sons",
+        type: "checkbox",
+        checked: true,
+        click: (menuItem) => {
+          const allWindows = BrowserWindow.getAllWindows();
+          allWindows.forEach((window) => {
+            window.webContents.setAudioMuted(!menuItem.checked);
+          });
+        },
+      },
+    ],
+  },
+]);
+
+Menu.setApplicationMenu(menu);
 
 const PANEL_URI = "https://www.electronjs.org";
 
@@ -20,7 +52,6 @@ const createWindow = () => {
       backgroundThrottling: false,
     },
     titleBarStyle: "default",
-    title: "Painel do Parceiro - Quero Delivery",
     // expose window controls in Windows/Linux
     ...(process.platform !== "darwin" ? { titleBarOverlay: true } : {}),
   });
@@ -29,8 +60,9 @@ const createWindow = () => {
     userAgent: `ElectronDesktopApp/1.0.0 ${win.webContents.getUserAgent()}`,
   });
 
-  if (process.env.NODE_ENV === "development") {
-    win.webContents.openDevTools();
+  if (process.platform === "darwin") {
+    app.dock.setIcon("src/assets/app-icon.png");
+    app.dock.setBadge("3");
   }
 };
 
