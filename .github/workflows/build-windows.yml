@@ -1,0 +1,68 @@
+name: Build Windows Executable
+
+on:
+    workflow_dispatch:
+        inputs:
+            version:
+                description: "Version to build (optional)"
+                required: false
+                default: "latest"
+
+jobs:
+    build-windows:
+        runs-on: windows-latest
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "20"
+                  cache: "yarn"
+
+            - name: Install dependencies
+              run: yarn install
+
+            - name: Build Windows executable
+              run: yarn make
+              env:
+                  # Set DEBUG for troubleshooting if needed
+                  # DEBUG: electron-windows-installer*
+                  NODE_ENV: production
+
+            - name: List output files
+              run: |
+                  echo "Build artifacts:"
+                  dir out\make\squirrel.windows\ -Recurse -Name
+              shell: pwsh
+
+            - name: Upload Windows artifacts
+              uses: actions/upload-artifact@v4
+              with:
+                  name: windows-executable-${{ github.sha }}
+                  path: |
+                      out/make/squirrel.windows/**/*.exe
+                      out/make/squirrel.windows/**/*.nupkg
+                      out/make/squirrel.windows/**/RELEASES
+                  retention-days: 30
+                  if-no-files-found: error
+
+            - name: Upload build summary
+              if: always()
+              run: |
+                  echo "### Build Summary :rocket:" >> $env:GITHUB_STEP_SUMMARY
+                  echo "" >> $env:GITHUB_STEP_SUMMARY
+                  echo "**Platform:** Windows" >> $env:GITHUB_STEP_SUMMARY
+                  echo "**Commit:** ${{ github.sha }}" >> $env:GITHUB_STEP_SUMMARY
+                  echo "**Branch:** ${{ github.ref_name }}" >> $env:GITHUB_STEP_SUMMARY
+                  echo "" >> $env:GITHUB_STEP_SUMMARY
+                  if (Test-Path "out\make\squirrel.windows") {
+                    echo "**Generated Files:**" >> $env:GITHUB_STEP_SUMMARY
+                    Get-ChildItem -Path "out\make\squirrel.windows" -Recurse -File | ForEach-Object {
+                      $size = "{0:N2} MB" -f ($_.Length / 1MB)
+                      echo "- $($_.Name) ($size)" >> $env:GITHUB_STEP_SUMMARY
+                    }
+                  }
+              shell: pwsh
