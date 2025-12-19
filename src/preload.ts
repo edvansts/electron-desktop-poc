@@ -9,9 +9,9 @@ contextBridge.exposeInMainWorld("ReactNativeWebView", {
   },
 });
 
-contextBridge.exposeInMainWorld("isWebView", true);
+// contextBridge.exposeInMainWorld("isWebView", true);
 
-contextBridge.exposeInMainWorld("appData", {
-  version: version,
-  webviewType: "desktop-app",
-});
+// contextBridge.exposeInMainWorld("appData", {
+//   version: version,
+//   webviewType: "desktop-app",
+// });
