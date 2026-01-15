@@ -9,6 +9,7 @@ export const APP_MENU = Menu.buildFromTemplate([
         role: "toggleDevTools",
         enabled: process.env.NODE_ENV === "development",
       },
+      { role: "reload" },
       { role: "quit" },
     ],
   },
